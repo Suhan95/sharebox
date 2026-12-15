@@ -8,14 +8,15 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "migrate:db": "node scripts/migrate-sqlite-to-postgres.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.0.0",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1"
   }
 }
