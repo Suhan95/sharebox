@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShareBox</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f8;
+      --fg: #111111;
+      --muted: #666666;
+      --border: #d4d4d8;
+      --accent: #111111;
+      --accent-fg: #ffffff;
+      --focus: #2684ff;
+      --danger: #dc2626;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-bd: #bbf7d0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141416;
+        --surface: #1f1f23;
+        --fg: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #3f3f46;
+        --accent: #f4f4f5;
+        --accent-fg: #141416;
+        --danger: #f87171;
+        --success: #4ade80;
+        --success-bg: #052e16;
+        --success-bd: #166534;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      text-align: center;
+      padding: 48px 16px;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 3.5rem);
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .tagline,
+    .note,
+    small {
+      color: var(--muted);
+    }
+
+    .tagline {
+      margin: 0 0 28px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .auth-form {
+      max-width: 400px;
+      margin: 0 auto 14px;
+      text-align: left;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 12px;
+      font: inherit;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      border-radius: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--fg);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+      padding: 12px 20px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .error {
+      color: var(--danger);
+      min-height: 1.5em;
+      margin: 10px 0;
+      font-size: 0.95rem;
+    }
+
+    .status {
+      color: var(--success);
+      background: var(--success-bg);
+      border: 1px solid var(--success-bd);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      margin: 18px 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone.over {
+      border-color: var(--fg);
+      background: var(--surface);
+    }
+
+    .dropzone p {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+
+    .room-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      word-break: break-all;
+    }
+
+    .room-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .file-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      text-align: left;
+      flex-wrap: wrap;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      flex: none;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .file-info b {
+      word-break: break-all;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .progress {
+      height: 6px;
+      background: var(--surface);
+      border-radius: 3px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--focus);
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      padding: 24px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1><a href="/" id="brandLink">ShareBox</a></h1>
+    <p class="tagline">Simple, temporary password-protected file sharing</p>
+
+    <section id="land">
+      <form id="authForm" class="auth-form">
+        <div class="field">
+          <label for="nameInput">Name</label>
+          <input id="nameInput" placeholder="Enter your name" minlength="2" maxlength="40" autocomplete="off"
+            spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="pwInput">Password</label>
+          <input id="pwInput" type="password" placeholder="Enter a password (min 4 characters)" minlength="4"
+            maxlength="200" required>
+        </div>
+        <button class="btn-primary" id="authSubmit" type="submit">Open Page</button>
+      </form>
+      <p class="note">No signup required. Files expire after 7 days.</p>
+    </section>
+
+    <p class="error" id="err" role="alert"></p>
+    <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+
+    <section id="room" hidden>
+      <div class="room-header">
+        <h2 id="roomTitle"></h2>
+      </div>
+      <div class="room-meta">
+        <small id="roomStatus"></small>
+        <small id="expiryText"></small>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <p>Drag &amp; drop files here, or paste an image (max 25 MB per file)</p>
+        <button type="button" id="chooseBtn">Choose files</button>
+        <input id="fileInput" type="file" multiple hidden>
+      </div>
+
+      <div id="fileList"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const MAX_FILE_SIZE = 25 * 1024 * 1024;
+    const MAX_FILES_PER_PAGE = 50;
+    const RESERVED_NAMES = new Set(['api', 'health']);
+    const BLOCKED_EXT_RE = /\.(exe|bat|cmd|com|msi|sh|js|mjs|html?|svg|php|jar|scr|ps1)$/i;
+    const INLINE_IMAGE_RE = /^image\/(png|jpeg|gif|webp)$/i;
+    const THUMB_TTL_MS = 90 * 1000;
+
+    let currentName = '';
+    let authToken = '';
+    let pollTimer = null;
+    let statusTimer = null;
+    let lastFilesSignature = '';
+    const thumbCache = new Map();
+
+    async function api(url, method = 'GET', body = null, token = '') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(payload.error || 'Request failed');
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    function showError(messageOrError) {
+      const msg = typeof messageOrError === 'string'
+        ? messageOrError
+        : (messageOrError?.message || 'Unexpected error');
+      $('#err').textContent = msg;
+    }
+
+    function showStatus(message) {
+      const el = $('#status');
+      clearTimeout(statusTimer);
+      el.hidden = true;
+      void el.offsetWidth;
+      el.textContent = message;
+      el.hidden = false;
+      statusTimer = setTimeout(() => {
+        el.hidden = true;
+        el.textContent = '';
+      }, 4500);
+    }
+
+    function showView(viewId) {
+      ['land', 'room'].forEach((id) => {
+        $(`#${id}`).hidden = id !== viewId;
+      });
+      $('#err').textContent = '';
+      if (viewId !== 'room') {
+        clearTimeout(statusTimer);
+        $('#status').hidden = true;
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+
+      if (viewId === 'land') {
+        const prefilled = $('#nameInput').value.trim();
+        (prefilled ? $('#pwInput') : $('#nameInput')).focus();
+      } else {
+        $('#chooseBtn').focus();
+      }
+    }
+
+    function initFromPath() {
+      const raw = window.location.pathname.slice(1).replace(/\/+$/, '');
+      if (raw) {
+        try {
+          const decoded = decodeURIComponent(raw).trim();
+          if (decoded.length >= 2 && decoded.length <= 40 && !RESERVED_NAMES.has(decoded.toLowerCase())) {
+            $('#nameInput').value = decoded;
+          }
+        } catch { }
+      }
+      authToken = '';
+      currentName = '';
+      showView('land');
+    }
+
+    function enterRoom(displayName) {
+      currentName = displayName;
+      lastFilesSignature = '';
+      thumbCache.clear();
+      $('#roomTitle').textContent = displayName;
+      showView('room');
+      refreshFiles();
+      clearInterval(pollTimer);
+      pollTimer = setInterval(refreshFiles, 5000);
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function formatExpiry(expiresAt) {
+      const remaining = Math.max(0, expiresAt - Date.now());
+      const dayMs = 24 * 60 * 60 * 1000;
+      if (remaining > dayMs) {
+        const days = Math.floor(remaining / dayMs);
+        return `Expires in ${days} day${days === 1 ? '' : 's'}`;
+      }
+      const hours = Math.max(1, Math.ceil(remaining / (60 * 60 * 1000)));
+      return `Expires in ${hours} hour${hours === 1 ? '' : 's'}`;
+    }
+
+    function getThumbnailUrl(fileId) {
+      const cached = thumbCache.get(fileId);
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.promise;
+      }
+      const promise = api(`/api/files/${fileId}/download?inline=1`, 'GET', null, authToken)
+        .then((res) => res.url)
+        .catch((err) => {
+          thumbCache.delete(fileId);
+          throw err;
+        });
+      thumbCache.set(fileId, { promise, expiresAt: Date.now() + THUMB_TTL_MS });
+      return promise;
+    }
+
+    function renderFileList(files) {
+      const list = $('#fileList');
+      const activeUploads = [...list.querySelectorAll('.file-row.uploading')];
+      list.replaceChildren(...activeUploads);
+
+      if (files.length === 0 && activeUploads.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No files uploaded yet. Drop files above to share them.';
+        list.append(empty);
+        return;
+      }
+
+      files.forEach((file) => {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        const ext = (file.name.includes('.') ? file.name.split('.').pop() : 'FILE')
+          .slice(0, 4)
+          .toUpperCase();
+        thumb.textContent = ext || 'FILE';
+
+        if (INLINE_IMAGE_RE.test(file.type || '')) {
+          getThumbnailUrl(file.id)
+            .then((url) => {
+              const img = new Image();
+              img.alt = '';
+              img.src = url;
+              thumb.textContent = '';
+              thumb.append(img);
+            })
+            .catch(() => { });
+        }
+
+        const info = document.createElement('div');
+        info.className = 'file-info';
+        const title = document.createElement('b');
+        title.textContent = file.name;
+        const meta = document.createElement('div');
+        const small = document.createElement('small');
+        small.textContent = `${file.sender} · ${formatSize(file.size)} · ${new Date(file.uploadedAt).toLocaleString()}`;
+        meta.append(small);
+        info.append(title, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.textContent = 'Download';
+        dlBtn.onclick = async () => {
+          dlBtn.disabled = true;
+          try {
+            const res = await api(`/api/files/${file.id}/download`, 'GET', null, authToken);
+            window.location.href = res.url;
+          } catch (err) {
+            showError(err);
+          } finally {
+            dlBtn.disabled = false;
+          }
+        };
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-danger';
+        rmBtn.textContent = 'Remove';
+        rmBtn.onclick = async () => {
+          if (!window.confirm(`Remove "${file.name}"?`)) return;
+          rmBtn.disabled = true;
+          try {
+            await api(`/api/files/${file.id}`, 'DELETE', null, authToken);
+            lastFilesSignature = '';
+            showStatus(`Removed "${file.name}".`);
+            await refreshFiles();
+          } catch (err) {
+            showError(err);
+            rmBtn.disabled = false;
+          }
+        };
+
+        actions.append(dlBtn, rmBtn);
+        row.append(thumb, info, actions);
+        list.append(row);
+      });
+    }
+
+    async function refreshFiles() {
+      if (!authToken) return;
+      try {
+        const data = await api('/api/files', 'GET', null, authToken);
+        $('#roomStatus').textContent = `${data.files.length} / ${MAX_FILES_PER_PAGE} files`;
+        $('#expiryText').textContent = formatExpiry(data.expiresAt);
+
+        const signature = data.files.map((f) => `${f.id}:${f.uploadedAt}`).join('|');
+        if (signature !== lastFilesSignature) {
+          lastFilesSignature = signature;
+          renderFileList(data.files);
+        }
+      } catch (err) {
+        if (err.status === 401 || err.status === 403 || err.status === 404) {
+          authToken = '';
+          showView('land');
+          showError(err);
+        }
+      }
+    }
+
+    async function uploadFile(file) {
+      $('#err').textContent = '';
+
+      if (file.size < 1 || file.size > MAX_FILE_SIZE) {
+        showError(`${file.name}: files must be between 1 byte and 25 MB.`);
+        return false;
+      }
+      if (BLOCKED_EXT_RE.test(file.name)) {
+        showError(`${file.name}: this file type is not allowed.`);
+        return false;
+      }
+
+      const empty = $('#fileList').querySelector('.empty-state');
+      if (empty) empty.remove();
+
+      const row = document.createElement('div');
+      row.className = 'file-row uploading';
+      const info = document.createElement('div');
+      info.className = 'file-info';
+      const nameEl = document.createElement('b');
+      nameEl.textContent = file.name;
+      const bar = document.createElement('div');
+      bar.className = 'progress';
+      const fill = document.createElement('i');
+      fill.className = 'progress-fill';
+      bar.append(fill);
+      info.append(nameEl, bar);
+      row.append(info);
+      $('#fileList').prepend(row);
+
+      try {
+        const uploadMeta = await api(
+          '/api/upload-url',
+          'POST',
+          { name: file.name, size: file.size, type: file.type },
+          authToken
+        );
+
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', uploadMeta.url);
+          for (const [header, value] of Object.entries(uploadMeta.headers || {})) {
+            xhr.setRequestHeader(header, value);
+          }
+          xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+              fill.style.width = `${Math.round((event.loaded / event.total) * 100)}%`;
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) return resolve();
+            let message = 'Upload failed';
+            try {
+              const errBody = JSON.parse(xhr.responseText);
+              message = errBody.message || errBody.error || message;
+            } catch { }
+            reject(new Error(message));
+          };
+          xhr.onerror = () => reject(new Error('Network error during upload'));
+          xhr.send(file);
+        });
+
+        await api(`/api/files/${uploadMeta.id}/complete`, 'POST', null, authToken);
+        lastFilesSignature = '';
+        return true;
+      } catch (err) {
+        showError(err);
+        return false;
+      } finally {
+        row.remove();
+        refreshFiles();
+      }
+    }
+
+    async function uploadBatch(fileList) {
+      const files = [...fileList];
+      if (files.length === 0) return;
+
+      const results = await Promise.all(files.map(uploadFile));
+      const uploadedCount = results.filter(Boolean).length;
+
+      if (uploadedCount === 1) {
+        const uploadedName = files[results.indexOf(true)].name;
+        showStatus(`Uploaded "${uploadedName}" successfully!`);
+      } else if (uploadedCount > 1) {
+        showStatus(`Uploaded ${uploadedCount} files successfully!`);
+      }
+    }
+
+    // Event bindings
+    $('#brandLink').onclick = (event) => {
+      event.preventDefault();
+      window.history.pushState(null, '', '/');
+      authToken = '';
+      currentName = '';
+      $('#nameInput').value = '';
+      $('#pwInput').value = '';
+      showView('land');
+    };
+
+    $('#authForm').onsubmit = async (event) => {
+      event.preventDefault();
+      const name = $('#nameInput').value.trim();
+      const password = $('#pwInput').value;
+
+      if (name.length < 2 || name.length > 40 || RESERVED_NAMES.has(name.toLowerCase())) {
+        return showError('Name must be 2 to 40 characters (and not "api" or "health").');
+      }
+      if (password.length < 4 || password.length > 200) {
+        return showError('Password must be between 4 and 200 characters.');
+      }
+
+      const btn = $('#authSubmit');
+      btn.disabled = true;
+      $('#err').textContent = '';
+
+      try {
+        const res = await api('/api/pages/auth', 'POST', { name, password });
+        authToken = res.token;
+        $('#pwInput').value = '';
+        enterRoom(res.name || name);
+      } catch (err) {
+        showError(err);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#chooseBtn').onclick = () => $('#fileInput').click();
+    $('#fileInput').onchange = (event) => {
+      uploadBatch(event.target.files);
+      event.target.value = '';
+    };
+
+    const dropzone = $('#dropzone');
+    dropzone.ondragover = (event) => {
+      event.preventDefault();
+      dropzone.classList.add('over');
+    };
+    dropzone.ondragleave = () => dropzone.classList.remove('over');
+    dropzone.ondrop = (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('over');
+      uploadBatch(event.dataTransfer.files);
+    };
+
+    document.onpaste = (event) => {
+      if (!$('#room').hidden && event.clipboardData?.files?.length) {
+        uploadBatch(event.clipboardData.files);
+      }
+    };
+
+    window.onpopstate = initFromPath;
+    initFromPath();
+  </script>
+</body>
+
+</html>
